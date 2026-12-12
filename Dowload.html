@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Télécharger Kolabra – Réseau entrepreneurs</title>
+<meta name="description" content="Rencontre les bons entrepreneurs : associés, clients, collaborateurs. Kolabra est disponible sur iPhone et Android.">
+<style>
+  :root { --bg:#0b0b0c; --fg:#f4f1ea; --mute:#8d8a83; --line:#26262a; --accent:#e8ff59; }
+  * { box-sizing:border-box; margin:0; }
+  html,body { height:100%; }
+  body {
+    background: radial-gradient(1200px 600px at 80% -10%, #1c1d14 0%, transparent 60%), var(--bg);
+    color:var(--fg); font-family: ui-sans-serif, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    display:flex; align-items:center; justify-content:center; padding:24px;
+  }
+  main { width:100%; max-width:440px; }
+  .tag { font-size:12px; letter-spacing:.18em; text-transform:uppercase; color:var(--mute); }
+  h1 { font-size:clamp(40px,12vw,56px); line-height:.98; letter-spacing:-.03em; margin:14px 0 16px; font-weight:800; }
+  h1 em { font-style:normal; color:var(--accent); }
+  p.lead { color:var(--mute); font-size:17px; line-height:1.45; margin-bottom:32px; }
+  .btn {
+    display:flex; align-items:center; justify-content:space-between; gap:12px;
+    width:100%; padding:18px 20px; margin-bottom:12px; border-radius:16px;
+    border:1px solid var(--line); background:#141416; color:var(--fg); text-decoration:none;
+    font-size:17px; font-weight:600; transition:transform .15s, border-color .15s, background .15s;
+  }
+  .btn small { display:block; font-weight:400; font-size:12px; color:var(--mute); margin-bottom:2px; }
+  .btn span.arrow { font-size:20px; color:var(--accent); }
+  .btn:hover, .btn:focus-visible { transform:translateY(-2px); border-color:var(--accent); background:#18181b; outline:none; }
+  .btn.primary { background:var(--accent); color:#0b0b0c; border-color:var(--accent); }
+  .btn.primary small, .btn.primary span.arrow { color:#0b0b0c; }
+  #status { min-height:20px; font-size:13px; color:var(--mute); margin:6px 2px 20px; }
+  footer { margin-top:28px; font-size:12px; color:var(--mute); }
+  footer a { color:var(--mute); }
+</style>
+</head>
+<body>
+<main>
+  <div class="tag">Kolabra · Réseau entrepreneurs</div>
+  <h1>Rencontre les <em>bons</em> entrepreneurs.</h1>
+  <p class="lead">Associés, clients, collaborateurs : swipe, matche, discute. Gratuit sur iPhone et Android.</p>
+
+  <div id="status" aria-live="polite"></div>
+
+  <a id="ios" class="btn" href="#"><div><small>Télécharger sur</small>App Store (iPhone)</div><span class="arrow">→</span></a>
+  <a id="android" class="btn" href="#"><div><small>Disponible sur</small>Google Play (Android)</div><span class="arrow">→</span></a>
+
+  <footer>Une question ? <a href="mailto:kolabra.contact@gmail.com">kolabra.contact@gmail.com</a></footer>
+</main>
+
+<script>
+(function () {
+  // ====== À RÉGLER ======
+  var APPLE_URL  = "https://apps.apple.com/fr/app/kolabra/id6765849235";
+  var ANDROID_ID = "fr.gabin.kolabra"; // nom du package Android
+  var AUTO_REDIRECT = true;   // false = n'affiche que les boutons
+  var DELAY_MS = 0;
+  // ======================
+
+  // ?src=instagram, ?src=tiktok, etc. pour suivre la source des installations
+  var src = (new URLSearchParams(location.search).get("src") || "site").replace(/[^a-z0-9_-]/gi, "").slice(0, 40);
+
+  var appleLink  = APPLE_URL + (APPLE_URL.indexOf("?") > -1 ? "&" : "?") + "ct=" + encodeURIComponent(src);
+  var playLink   = "https://play.google.com/store/apps/details?id=" + ANDROID_ID +
+                   "&referrer=" + encodeURIComponent("utm_source=" + src + "&utm_medium=link&utm_campaign=site");
+
+  var ios = document.getElementById("ios"), and = document.getElementById("android"),
+      status = document.getElementById("status");
+  ios.href = appleLink; and.href = playLink;
+
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+  // iPadOS récent se présente comme un Mac tactile
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  var target = isIOS ? appleLink : (isAndroid ? playLink : null);
+  if (isIOS) ios.classList.add("primary");
+  else if (isAndroid) and.classList.add("primary");
+
+  if (target && AUTO_REDIRECT) {
+    status.textContent = "Redirection vers " + (isIOS ? "l'App Store" : "Google Play") + "…";
+    if (isAndroid) {
+      // market:// ouvre directement l'app Play Store (fonctionne dans les navigateurs intégrés Instagram/TikTok)
+      var market = "market://details?id=" + ANDROID_ID + "&referrer=" + encodeURIComponent("utm_source=" + src + "&utm_medium=link&utm_campaign=site");
+      location.replace(market);
+      setTimeout(function () { location.replace(playLink); }, 1200); // secours si market:// est bloqué
+    } else {
+      location.replace(target);
+    }
+  } else if (!target) {
+    status.textContent = "Ouvre cette page depuis ton téléphone, ou choisis ta boutique :";
+  }
+})();
+</script>
+</body>
+</html>
